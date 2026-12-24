@@ -167,6 +167,12 @@ git push origin v6.9.0
 REPO_URL=https://github.com/OWNER/iptv-clean.git bash install.sh
 ```
 
+## 致谢
+
+本项目在频道管理、分组交互、订阅组织和容器化部署等方面参考了开源项目 [akiralereal/iptv](https://github.com/akiralereal/iptv)，在此感谢原作者的分享与开源贡献。
+
+同时感谢所有提供节目单、公开源、问题反馈和使用建议的社区用户。本项目仅用于个人学习、家庭自用和合法授权媒体源的整理，不存储、转售或公开传播任何未授权频道内容；相关音视频、节目单及商标的版权均归原权利人所有。
+
 ## 历史版本
 
 v6.8.03 及更早的详细变更记录保留在 [`docs/README-v6.8.03-legacy.md`](docs/README-v6.8.03-legacy.md)。
