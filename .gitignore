@@ -1,0 +1,24 @@
+# 本地环境与运行产物
+.env
+clean/
+*.log
+*.bak
+*.bak-*
+*.zip
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+
+# 编辑器/系统
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# 历史预览和测试输出
+_preview/
+_test_*.py

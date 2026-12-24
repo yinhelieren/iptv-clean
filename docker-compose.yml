@@ -1,0 +1,70 @@
+services:
+  iptv-clean:
+    build: .
+    image: iptv-clean:latest
+    container_name: iptv-clean
+    restart: unless-stopped
+    ports:
+      - "${WEB_PORT:-1906}:8080"
+    command: ["python3", "/checker.py"]
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    environment:
+      # 原 IPTV 应用的 M3U 地址。容器与 IPTV 同机时可写：
+      # http://host.docker.internal:1905/interface.m3u
+      # 跨主机时写宿主局域网 IP；也可以留空，之后在控制台“源管理”里填写。
+      - INPUT_URLS=${IPTV_URL:-}
+
+      # 产物中内网源地址的对外前缀。留空时尝试从 INPUT_URLS 或已保存主源自动推导；
+      # 若推导结果不正确，可显式填写，例如 http://NAS_IP:1905
+      - PUBLIC_BASE=${PUBLIC_BASE:-}
+
+      # 控制台复制链接使用的前缀；留空时由浏览器当前访问地址决定。
+      - SERVE_PUBLIC_BASE=${SERVE_PUBLIC_BASE:-}
+
+      # XMLTV 节目单；留空则不强制挂载。
+      - EPG_URL=${EPG_URL:-}
+      - EPG_MODE=${EPG_MODE:-default}
+
+      # 关键词屏蔽；也可在控制台“设置”中用标签增删，保存后持久化。
+      - EXCLUDE_KEYWORDS=${EXCLUDE_KEYWORDS:-购物,商城,电视购物,游戏,电竞,shopping}
+
+      - WORKERS=${WORKERS:-24}
+      - TIMEOUT=${TIMEOUT:-12}
+      - RETEST=${RETEST:-2}
+      - KEEP_PER_CHANNEL=${KEEP_PER_CHANNEL:-4}
+      - SORT_MODE=${SORT_MODE:-name}
+      - ONLY_DIRECT=${ONLY_DIRECT:-true}
+
+      # 源主机低并发限流；host.docker.internal 与当前局域网 IP 会自动加入。
+      - GATEWAY_HOSTS=${GATEWAY_HOSTS:-127.0.0.1,localhost,::1,host.docker.internal,iptv}
+      - GATEWAY_WORKERS=${GATEWAY_WORKERS:-3}
+      - GATEWAY_DELAY_MS=${GATEWAY_DELAY_MS:-1200}
+
+      - ENABLE_LOOP_CHECK=${ENABLE_LOOP_CHECK:-true}
+      - LOOP_SCOPE=${LOOP_SCOPE:-primary}
+      - LOOP_WAIT=${LOOP_WAIT:-30}
+      - LOOP_WORKERS=${LOOP_WORKERS:-16}
+      - LOOP_ACTION=${LOOP_ACTION:-flag}
+
+      - MIN_KEEP_RATIO=${MIN_KEEP_RATIO:-0.7}
+      - DASHBOARD_ENABLE=${DASHBOARD_ENABLE:-true}
+      - INTERVAL_MIN=${INTERVAL_MIN:-1440}
+      - SINGLE_SOURCE=${SINGLE_SOURCE:-true}
+      - PROFILE_SPLIT=${PROFILE_SPLIT:-true}
+      - ENABLE_PUBLIC_PROFILE=${ENABLE_PUBLIC_PROFILE:-false}
+      - TZ=${TZ:-Asia/Shanghai}
+    volumes:
+      - ./clean:/output
+      - ./checker/checker.py:/checker.py:ro
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS -o /dev/null http://127.0.0.1:8080/progress.json || curl -fsS -o /dev/null http://127.0.0.1:8080/status.json || exit 1"]
+      interval: 2m
+      timeout: 15s
+      start_period: 30m
+      retries: 3
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
